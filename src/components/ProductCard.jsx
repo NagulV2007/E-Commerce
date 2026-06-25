@@ -12,9 +12,11 @@ function ProductCard({ product }) {
       <div className="product-info">
         <div className="product-category">{category}</div>
         <h3 className="product-title">{name}</h3>
-        <div className="product-rating">
-          ★ {rating} ({reviews})
-        </div>
+        {(rating !== undefined && reviews !== undefined) && (
+          <div className="product-rating">
+            ★ {rating} ({reviews})
+          </div>
+        )}
         <div className="product-price-row">
           <div className="price-container">
             <span className="price">₹{price.toLocaleString("en-IN")}</span>

@@ -1,11 +1,27 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ProductCard from "../components/ProductCard";
-import products from "../data/products";
 
 function Product() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState("All");
 
   const categories = ["All", "Laptops", "Smartphones", "Audio", "Wearables", "Accessories"];
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch("http://localhost:2000/getproducts");
+        const data = await response.json();
+        setProducts(data);
+        setLoading(false);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, []);
 
   const filteredProducts =
     activeFilter === "All"
@@ -36,16 +52,22 @@ function Product() {
         ))}
       </div>
 
-      <div className="products-grid" style={{ marginBottom: "60px" }}>
-        {filteredProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      {loading ? (
+        <div style={{ textAlign: "center", padding: "60px 0" }}>Loading products...</div>
+      ) : (
+        <>
+          <div className="products-grid" style={{ marginBottom: "60px" }}>
+            {filteredProducts.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
 
-      {filteredProducts.length === 0 && (
-        <p style={{ textAlign: "center", color: "var(--text-muted)", padding: "60px 0" }}>
-          No products found in this category.
-        </p>
+          {filteredProducts.length === 0 && (
+            <p style={{ textAlign: "center", color: "var(--text-muted)", padding: "60px 0" }}>
+              No products found in this category.
+            </p>
+          )}
+        </>
       )}
     </div>
   );
